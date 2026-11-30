@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-This Python command-line simulator replays chronological requests from multiple clients against a shared HTTP cache. It supports FIFO, LRU, and LFU with LRU tie-breaking. It reports JSON metrics for the full trace and for each client.
+This Python command-line simulator replays chronological requests from multiple clients against a shared HTTP cache. It supports FIFO, LRU, LFU with LRU tie-breaking, and Size-Gated SIEVE. Plain SIEVE is available for measuring the effect of the size gate. It reports JSON metrics for the full trace and for each client.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ done
 python -m unittest discover -s tests -p test_reference.py -v
 ```
 
-Use `--policy fifo`, `--policy lru`, or `--policy lfu` to select the rule. The optional events CSV records each request's outcome, evictions, cache contents in oldest-insertion order, cache occupancy in bytes, response time, and running totals for origin bytes and hits. The eviction and cache contents columns contain JSON arrays of resource IDs.
+Select a rule with `--policy`: `fifo`, `lru`, `lfu`, `sieve`, or `size-gated-sieve`. The optional events CSV records each request's outcome, evictions, cache contents in oldest-insertion order, cache occupancy in bytes, response time, and running totals for origin bytes and hits. The eviction and cache contents columns contain JSON arrays of resource IDs.
 
 The reference test maps logged URLs to the A–E aliases in the answer key, converts expected KiB to bytes (1 KiB = 1,024 bytes), and checks every event against the three `expected_*.csv` files. For a quick check of `overall`, FIFO, LRU and LFU yield 3, 3 and 4 hits and 421,888, 403,456 and 370,688 origin bytes, respectively.
 
@@ -51,12 +51,12 @@ Change the policy to `lru` or `lfu` to compare step 7. FIFO evicts A, LRU evicts
 python -m cache_sim.batch --plan examples/batch-plan.json --output results/sample-matrix.csv
 ```
 
-The sample crosses the starter and Oscar traces with 10 B and 102,400 B. With FIFO, LRU and LFU it produces 12 cold-cache runs and 36 data rows. Filter `scope=overall` for one row per run or `scope=client` for per-client results. Each row carries the workload, policy, capacity, hit latency and the full-precision metrics from the single-run JSON. [Sample results](results/sample-matrix.csv)
+The sample crosses the starter and Oscar traces with 10 B and 102,400 B. With five policies it produces 20 cold-cache runs and 60 data rows. Filter `scope=overall` for one row per run or `scope=client` for per-client results. Each row carries the workload, policy, capacity, hit latency and the full-precision metrics from the single-run JSON. [Sample results](results/sample-matrix.csv)
 
-For the full experiment, copy the [sample plan](examples/batch-plan.json) to `experiments/plan.json`, enter Ryan’s agreed capacities in bytes, and list Oscar’s repetitive, sequential and mixed CSV pairs under `workloads`. Input paths are relative to the plan file. The runner picks up all policies in `cache_sim.policies.POLICIES`, including the fourth policy once registered. Save the agreed plan alongside the inputs. From the repository root run:
+The full experiment runs all five policies on Oscar’s repetitive, sequential, and mixed workloads at 64, 100, 256, and 512 KiB. [Results and figures](docs/size-gated-sieve.md)
 
 ```shell
-python -m cache_sim.batch --plan experiments/plan.json --output results/matrix.csv
+python -m cache_sim.batch --plan experiments/oscar-proposed-plan.json --output results/size-gated-sieve.csv
 ```
 
 ### Single-run columns

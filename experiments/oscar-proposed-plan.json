@@ -1,0 +1,23 @@
+{
+  "capacities_bytes": [
+    65536,
+    102400,
+    262144,
+    524288
+  ],
+  "hit_latency_ms": 5,
+  "workloads": {
+    "repetitive": {
+      "resources": "../examples/oscar/workloads/repetitive/resources.csv",
+      "requests": "../examples/oscar/workloads/repetitive/requests.csv"
+    },
+    "sequential": {
+      "resources": "../examples/oscar/workloads/sequential/resources.csv",
+      "requests": "../examples/oscar/workloads/sequential/requests.csv"
+    },
+    "mixed": {
+      "resources": "../examples/oscar/workloads/mixed/resources.csv",
+      "requests": "../examples/oscar/workloads/mixed/requests.csv"
+    }
+  }
+}

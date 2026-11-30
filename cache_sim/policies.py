@@ -27,3 +27,6 @@ POLICIES: dict[str, ReplacementPolicy] = {
     "lru": lru_victim,
     "lfu": lfu_victim,
 }
+
+# The three baseline callbacks remain available to callers of simulate().
+POLICY_NAMES = (*POLICIES, "sieve", "size-gated-sieve")

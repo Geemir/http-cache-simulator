@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cache_sim.policies import POLICIES
+from cache_sim.policies import POLICY_NAMES
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -37,7 +37,7 @@ class BatchTests(unittest.TestCase):
         plan = json.loads(SAMPLE_PLAN.read_text())
         for name, paths in plan["workloads"].items():
             for size in plan["capacities_bytes"]:
-                for policy in POLICIES:
+                for policy in POLICY_NAMES:
                     with self.subTest(workload=name, size=size, policy=policy):
                         report = json.loads(subprocess.check_output([
                             sys.executable, "-m", "cache_sim",

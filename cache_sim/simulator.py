@@ -4,7 +4,8 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 
 from .models import CacheEntry, Metrics, Request, RequestEvent, Resource, SimulationResult
-from .policies import ReplacementPolicy, fifo_victim
+from .policies import POLICIES, ReplacementPolicy, fifo_victim
+from .sieve import Sieve
 
 
 @dataclass
@@ -43,6 +44,7 @@ def simulate(
     capacity_bytes: int = 102_400,
     hit_latency_ms: float = 5.0,
     choose_victim: ReplacementPolicy = fifo_victim,
+    policy: str | None = None,
     on_event: Callable[[RequestEvent], None] | None = None,
 ) -> SimulationResult:
     """Process requests in input order against a fresh shared cache."""
@@ -50,6 +52,17 @@ def simulate(
         raise ValueError("Cache capacity must be nonnegative")
     if not math.isfinite(hit_latency_ms) or hit_latency_ms < 0:
         raise ValueError("Cache hit latency must be finite and nonnegative")
+
+    sieve = None
+    if policy is not None:
+        if choose_victim is not fifo_victim:
+            raise ValueError("Specify either policy or choose_victim")
+        if policy in ("sieve", "size-gated-sieve"):
+            sieve = Sieve(capacity_bytes, gated=policy == "size-gated-sieve")
+        elif policy in POLICIES:
+            choose_victim = POLICIES[policy]
+        else:
+            raise ValueError(f"Unknown policy {policy!r}")
 
     entries: dict[str, CacheEntry] = {}
     used_bytes = 0
@@ -68,13 +81,19 @@ def simulate(
         if entry is not None:
             entry.accesses += 1
             entry.last_accessed_at = request_number
-        elif resource.size_bytes <= capacity_bytes:
+            if sieve is not None:
+                sieve.hit(resource_id)
+        elif resource.size_bytes <= capacity_bytes and (
+            sieve is None or sieve.admit(resource_id, resource.size_bytes)
+        ):
             while used_bytes + resource.size_bytes > capacity_bytes:
-                victim = choose_victim(entries)
+                victim = choose_victim(entries) if sieve is None else sieve.evict()
                 used_bytes -= entries.pop(victim).resource.size_bytes
                 evicted.append(victim)
             entries[resource_id] = CacheEntry(resource, request_number, request_number)
             used_bytes += resource.size_bytes
+            if sieve is not None:
+                sieve.insert(resource_id)
 
         response_ms = hit_latency_ms if hit else resource.origin_latency_ms
         overall.record(resource.size_bytes, hit, response_ms)
