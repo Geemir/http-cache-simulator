@@ -1,0 +1,5 @@
+resource_id,size_bytes,origin_latency_ms
+hot_01,12288,70
+hot_02,18432,180
+hot_03,28672,95
+hot_04,40960,230

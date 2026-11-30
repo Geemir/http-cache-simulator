@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-这个 Python 命令行模拟器按时间顺序回放多个客户端的请求，模拟它们对同一 HTTP 缓存的访问。支持先进先出（FIFO）、最近最少使用（LRU）和最不常用（LFU）。LFU 访问次数相同时按 LRU 淘汰。程序以 JSON 输出整体及各客户端的性能指标。
+这个 Python 命令行模拟器按时间顺序回放多个客户端的请求，模拟它们对同一 HTTP 缓存的访问。支持先进先出（FIFO）、最近最少使用（LRU）、最不常用（LFU）和 Size-Gated SIEVE。另提供普通 SIEVE，用来衡量延迟缓存大文件的效果。LFU 访问次数相同时按 LRU 淘汰。程序以 JSON 输出整体及各客户端的性能指标。
 
 ## 快速开始
 
@@ -29,7 +29,7 @@ done
 python -m unittest discover -s tests -p test_reference.py -v
 ```
 
-可用 `--policy fifo`、`--policy lru` 或 `--policy lfu` 选择规则。可选的事件 CSV 记录每条请求是否命中、移出的资源、按入缓存时间从早到晚排序的缓存内容、缓存占用（字节）、响应时间，以及累计源站流量和命中次数。淘汰资源和缓存内容两列使用 JSON 数组保存资源标识。
+可用 `--policy` 选择 `fifo`、`lru`、`lfu`、`sieve` 或 `size-gated-sieve`。可选的事件 CSV 记录每条请求是否命中、移出的资源、按入缓存时间从早到晚排序的缓存内容、缓存占用（字节）、响应时间，以及累计源站流量和命中次数。淘汰资源和缓存内容两列使用 JSON 数组保存资源标识。
 
 最后一条命令会把日志中的 URL 映射为答案里的 A–E，将参考占用量从 KiB 换算成字节（1 KiB = 1,024 字节），并逐行核对三份 `expected_*.csv`。打开 JSON 的 `overall` 可快速复核：FIFO、LRU、LFU 分别命中 3、3、4 次，源站流量分别为 421,888、403,456、370,688 字节。
 
@@ -51,12 +51,12 @@ python -m cache_sim --resources examples/oscar/demo/resources.csv \
 python -m cache_sim.batch --plan examples/batch-plan.json --output results/sample-matrix.csv
 ```
 
-样例用 README 和 Oscar 的两份轨迹，各跑 10 字节和 102,400 字节两档容量。以现有三种策略计算，共运行 12 次，每次从空缓存开始，合计输出 36 行数据。筛选 `scope=overall` 可看各组整体结果，筛选 `scope=client` 可按客户端比较。每行保留工作负载、策略、容量、命中延迟，以及单次运行 JSON 的全部统计值，保留原始精度。[样例结果表](results/sample-matrix.csv)
+样例用 README 和 Oscar 的两份轨迹，各跑 10 字节和 102,400 字节两档容量。五种策略共运行 20 次，每次从空缓存开始，合计输出 60 行数据。筛选 `scope=overall` 可看各组整体结果，筛选 `scope=client` 可按客户端比较。每行保留工作负载、策略、容量、命中延迟，以及单次运行 JSON 的全部统计值，保留原始精度。[样例结果表](results/sample-matrix.csv)
 
-正式实验时，将[样例计划](examples/batch-plan.json)复制为 `experiments/plan.json`，把容量改为 Ryan 确定的字节数，在 `workloads` 中填入 Oscar 的重复、顺序、混合三组 CSV 路径。输入路径相对于计划文件解析。命令会运行 `cache_sim.policies.POLICIES` 中的所有策略，第四种策略注册后会自动纳入。将正式计划与输入一并保存，在仓库根目录运行：
+正式实验用 Oscar 的重复、顺序、混合三组请求列表，在 64、100、256 和 512 KiB 下分别运行五种策略。 [结果与图表](docs/size-gated-sieve.md)
 
 ```shell
-python -m cache_sim.batch --plan experiments/plan.json --output results/matrix.csv
+python -m cache_sim.batch --plan experiments/oscar-proposed-plan.json --output results/size-gated-sieve.csv
 ```
 
 ### 单次运行的字段

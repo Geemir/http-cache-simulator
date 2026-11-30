@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .io import atomic_csv_output
 from .models import Metrics
-from .policies import POLICIES
+from .policies import POLICY_NAMES
 
 
 def read_plan(plan_path: Path, output: Path) -> tuple[dict[str, tuple[Path, Path]], list[int], float]:
@@ -60,7 +60,7 @@ def run_batch(plan_path: Path, output: Path) -> None:
         writer.writeheader()
         for name, (resources, requests) in inputs.items():
             for size in capacities:
-                for policy in POLICIES:
+                for policy in POLICY_NAMES:
                     run = subprocess.run([
                         sys.executable, "-m", "cache_sim", "--resources", str(resources),
                         "--requests", str(requests), "--capacity-bytes", str(size),

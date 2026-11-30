@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .io import event_csv_writer, iter_requests, load_resources
-from .policies import POLICIES
+from .policies import POLICY_NAMES
 from .simulator import simulate
 
 
@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--requests", type=Path, required=True, help="Chronological request CSV")
     parser.add_argument("--capacity-bytes", type=int, default=102_400)
     parser.add_argument("--hit-latency-ms", type=float, default=5.0)
-    parser.add_argument("--policy", choices=POLICIES, default="fifo")
+    parser.add_argument("--policy", choices=POLICY_NAMES, default="fifo")
     parser.add_argument("--events-csv", type=Path, help="Write per-request events to this CSV")
     args = parser.parse_args()
 
@@ -32,7 +32,7 @@ def main() -> None:
                 iter_requests(args.requests),
                 capacity_bytes=args.capacity_bytes,
                 hit_latency_ms=args.hit_latency_ms,
-                choose_victim=POLICIES[args.policy],
+                policy=args.policy,
                 on_event=on_event,
             )
     except (OSError, ValueError, csv.Error) as error:
