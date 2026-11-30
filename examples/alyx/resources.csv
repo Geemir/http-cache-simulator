@@ -1,0 +1,5 @@
+resource_id,size_bytes,origin_latency_ms
+A,1024,40
+B,2048,60
+C,3072,100
+D,1024,80
