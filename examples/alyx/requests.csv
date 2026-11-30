@@ -1,0 +1,10 @@
+client_id,resource_id
+client-a,A
+client-b,B
+client-a,B
+client-b,C
+client-a,A
+client-b,A
+client-a,D
+client-b,A
+client-a,B
