@@ -4,6 +4,8 @@
 
 This Python command-line simulator replays chronological requests from multiple clients against a shared HTTP cache. It supports FIFO, LRU, LFU with LRU tie-breaking, and Size-Gated SIEVE. Plain SIEVE is available for measuring the effect of the size gate. It reports JSON metrics for the full trace and for each client.
 
+[Run and reproduce the course experiment](HOWTO.md) · [Technical report](docs/HTTP-Cache-Report.pdf) · [Course results](results/course-matrix.csv)
+
 ## Quick start
 
 Use Python 3.10 or newer from the repository root. The simulator has no third-party dependencies.
@@ -53,7 +55,13 @@ python -m cache_sim.batch --plan examples/batch-plan.json --output results/sampl
 
 The sample crosses the starter and Oscar traces with 10 B and 102,400 B. With five policies it produces 20 cold-cache runs and 60 data rows. Filter `scope=overall` for one row per run or `scope=client` for per-client results. Each row carries the workload, policy, capacity, hit latency and the full-precision metrics from the single-run JSON. [Sample results](results/sample-matrix.csv)
 
-The full experiment runs all five policies on Oscar’s repetitive, sequential, and mixed workloads at 64, 100, 256, and 512 KiB. [Results and figures](docs/size-gated-sieve.md)
+The course experiment uses the three instructor traces, a shared resource catalogue, and six capacities including 5 MiB. It writes 90 overall rows and 540 per-client rows. The optional diagnostics columns describe the shared cache and are populated only on overall rows.
+
+```shell
+python -m cache_sim.batch --plan experiments/course-plan.json --cache-diagnostics --output results/course-matrix.csv
+```
+
+Oscar’s smaller traces provide a controlled comparison at 64, 100, 256, and 512 KiB. [Supplemental results and figures](docs/size-gated-sieve.md)
 
 ```shell
 python -m cache_sim.batch --plan experiments/oscar-proposed-plan.json --output results/size-gated-sieve.csv
