@@ -35,6 +35,8 @@ The reference test maps logged URLs to the A–E aliases in the answer key, conv
 
 ## Oscar’s 10-request demo
 
+[Demo HOWTO, expected results and recording schedule](docs/recording-guide.md)
+
 ```shell
 python -m cache_sim --resources examples/oscar/demo/resources.csv \
   --requests examples/oscar/demo/requests.csv --capacity-bytes 102400 \
