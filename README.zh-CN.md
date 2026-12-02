@@ -35,6 +35,8 @@ python -m unittest discover -s tests -p test_reference.py -v
 
 ## Oscar 的 10 次请求演示
 
+[演示运行说明、预期结果与四人录制安排](docs/recording-guide.md)
+
 ```shell
 python -m cache_sim --resources examples/oscar/demo/resources.csv \
   --requests examples/oscar/demo/requests.csv --capacity-bytes 102400 \
