@@ -1,0 +1,9 @@
+{
+  "capacities_bytes": [102400, 512000, 1048576, 2097152, 5242880, 10485760],
+  "hit_latency_ms": 5,
+  "workloads": {
+    "repetitive": {"resources": "../resources.csv", "requests": "../requests_repetitive.csv"},
+    "sequential": {"resources": "../resources.csv", "requests": "../requests_sequential.csv"},
+    "mixed": {"resources": "../resources.csv", "requests": "../requests_mixed.csv"}
+  }
+}

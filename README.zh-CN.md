@@ -2,6 +2,10 @@
 
 [English](README.md)
 
+[运行和复现说明](HOWTO.md) · [技术报告](docs/HTTP-Cache-Report.pdf) · [课程实验结果](results/course-matrix.csv)
+
+正式课程实验使用老师提供的三份长轨迹和同一份资源表，共测试六档容量（含 5 MiB）。用 `python -m cache_sim.batch --plan experiments/course-plan.json --cache-diagnostics --output results/course-matrix.csv` 可重建 90 组模拟、630 行整体与客户端结果。Oscar 的短轨迹用于补充对照。
+
 这个 Python 命令行模拟器按时间顺序回放多个客户端的请求，模拟它们对同一 HTTP 缓存的访问。支持先进先出（FIFO）、最近最少使用（LRU）、最不常用（LFU）和 Size-Gated SIEVE。另提供普通 SIEVE，用来衡量延迟缓存大文件的效果。LFU 访问次数相同时按 LRU 淘汰。程序以 JSON 输出整体及各客户端的性能指标。
 
 ## 快速开始
